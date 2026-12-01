@@ -6,7 +6,7 @@ Five tasks, three independent implementations per language. Each was checked aga
 
 ## Results
 
-Median o200k tokens per task over three runs (min–max in brackets). The full tables, including cl100k tokens, lines and characters, are in [results/counts.md](results/counts.md). Every per-file measurement is in [results/measurements.csv](results/measurements.csv).
+Median o200k tokens per task over three runs (min–max in brackets). The full tables, including cl100k tokens, lines and characters, are in [results/counts.md](results/counts.md). Every per-file measurement is in [results/measurements.csv](results/measurements.csv), and [results/composition.md](results/composition.md) breaks the tokens down by kind (brackets, punctuation, words) to show why Clojure and Python tie.
 
 | task | Clojure | Python | TypeScript | Java | Go |
 |---|---:|---:|---:|---:|---:|
