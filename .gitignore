@@ -1,0 +1,11 @@
+node_modules/
+.cpcache/
+.bin/
+bin/
+.venv/
+runs/*/java/lib/
+runs/*/go/*/payments
+runs/*/go/*/wordfreq
+runs/*/go/*/ledger
+runs/*/go/*/shortener
+runs/*/go/*/tree

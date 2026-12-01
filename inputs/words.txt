@@ -1,0 +1,18 @@
+The ledger closed at 23:59, and the night shift's first job was the reconciliation.
+Every payment that settled had to match a line in the bank file; every line in the bank
+file had to match a payment. When they didn't, someone had to find out why. Usually the
+answer was boring: a refund issued twice, a currency rounded the wrong way, a café in Lyon
+whose terminal sent the same batch three times. Boring answers are the good ones.
+
+The bad night was the one where the totals matched and the payments didn't. The ledger said
+the merchant was owed 4,812.50 and the bank said it had paid 4,812.50, but the payments on
+each side were different payments. Two errors, equal and opposite, hiding each other. The
+reconciliation passed. The merchant noticed a week later, because merchants always notice.
+
+After that the team stopped trusting totals. They matched payment by payment, line by line,
+and they wrote the matcher so it could explain itself: this payment, that line, this reason.
+It was slower. It was also the first version anyone believed. A matcher that can't explain a
+match is a matcher nobody will trust at 3 a.m., and 3 a.m. is when the matcher matters.
+
+MATCH, match, Match. The word shows up so often in the runbook that new hires joke about it.
+They stop joking the first time a match fails and the runbook is the only thing awake with them.

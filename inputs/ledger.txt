@@ -1,0 +1,36 @@
+open alice
+open bob
+open alice
+deposit alice 10000
+deposit bob 250
+deposit carol 100
+withdraw bob 300
+withdraw bob 250
+balance bob
+transfer alice bob 4000
+transfer alice bob 7000
+transfer alice alice 10
+transfer alice dave 10
+transfer dave alice 10
+
+deposit alice 0
+deposit alice -5
+deposit alice 12.50
+deposit alice 007
+deposit alice 999999999999
+deposit alice 1000000000000
+balance alice
+balance bob
+balance carol
+refund alice 10
+balance
+open
+open carol extra
+  deposit   bob   1  
+open carol
+transfer bob carol 4001
+transfer bob carol 4000
+balance bob
+balance carol
+withdraw carol 4000
+balance carol

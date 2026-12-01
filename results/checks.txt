@@ -1,0 +1,15 @@
+runs/1 payments: checked
+runs/1 wordfreq: checked
+runs/1 ledger: checked
+runs/1 tree: checked
+runs/1 shortener: all match
+runs/2 payments: checked
+runs/2 wordfreq: checked
+runs/2 ledger: checked
+runs/2 tree: checked
+runs/2 shortener: all match
+runs/3 payments: checked
+runs/3 wordfreq: checked
+runs/3 ledger: checked
+runs/3 tree: checked
+runs/3 shortener: all match

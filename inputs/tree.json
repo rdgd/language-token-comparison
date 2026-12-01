@@ -1,0 +1,52 @@
+{
+  "service": "ledger",
+  "version": 3,
+  "enabled": true,
+  "owner": null,
+  "regions": [
+    {
+      "name": "us_east",
+      "replicas": 3,
+      "zones": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "name": "eu_west",
+      "replicas": 2,
+      "zones": [],
+      "flags": {}
+    }
+  ],
+  "limits": {
+    "daily": {
+      "count": 1000,
+      "amount_cents": 5000000
+    },
+    "per_txn": {
+      "amount_cents": 250000
+    }
+  },
+  "matrix": [
+    [
+      1,
+      2
+    ],
+    [],
+    [
+      [
+        3
+      ]
+    ]
+  ],
+  "aliases": {},
+  "zz_last": "end",
+  "a_first": [
+    true,
+    false,
+    null,
+    "x y z"
+  ]
+}
