@@ -1,5 +1,7 @@
 require "json"
-require "sinatra/base"
+require "sinatra"
+
+set :port, Integer(ENV.fetch("PORT", 4567))
 
 class LinkStore
   Link = Struct.new(:code, :url, :hits)
@@ -7,76 +9,68 @@ class LinkStore
   def initialize
     @links = {}
     @counter = 0
-    @mutex = Mutex.new
+    @lock = Mutex.new
   end
 
-  def add(url)
-    @mutex.synchronize do
+  def create(url)
+    @lock.synchronize do
       @counter += 1
       code = @counter.to_s(36)
       @links[code] = Link.new(code, url, 0)
-      @links[code].to_h
+      @links[code].to_h.slice(:code, :url)
     end
   end
 
-  def hit(code)
-    @mutex.synchronize do
+  def visit(code)
+    @lock.synchronize do
       link = @links[code] or return
       link.hits += 1
       link.url
     end
   end
 
-  def find(code)
-    @mutex.synchronize { @links[code]&.to_h }
+  def stats(code)
+    @lock.synchronize { @links[code]&.to_h }
   end
 end
 
-class Shortener < Sinatra::Base
-  set :environment, :production
-  set :server, :puma
-  set :bind, "0.0.0.0"
-  set :port, ENV.fetch("PORT", 8080).to_i
-  set :store, LinkStore.new
+STORE = LinkStore.new
 
-  before { content_type :json }
-
-  helpers do
-    def store = settings.store
-
-    def fail_with(status, error)
-      halt status, JSON.generate(error: error)
-    end
+helpers do
+  def json_response(status_code, body)
+    content_type :json
+    halt status_code, JSON.generate(body)
   end
+end
 
-  post "/shorten" do
-    body = begin
-      request.body.rewind
+post "/shorten" do
+  request.body.rewind
+  payload =
+    begin
       JSON.parse(request.body.read)
     rescue JSON::ParserError
-      fail_with 400, "invalid-json"
+      json_response 400, error: "invalid-json"
     end
 
-    url = body["url"] if body.is_a?(Hash)
-    fail_with 400, "invalid-url" unless url.is_a?(String) && url.start_with?("http://", "https://")
-
-    status 201
-    JSON.generate(store.add(url).slice(:code, :url))
+  url = payload["url"] if payload.is_a?(Hash)
+  unless url.is_a?(String) && url.start_with?("http://", "https://")
+    json_response 400, error: "invalid-url"
   end
 
-  get "/stats/:code" do
-    link = store.find(params[:code]) or fail_with 404, "not-found"
-    JSON.generate(link)
-  end
+  json_response 201, STORE.create(url)
+end
 
-  get "/:code" do
-    url = store.hit(params[:code]) or fail_with 404, "not-found"
-    redirect url, 302
-  end
+get "/stats/:code" do
+  link = STORE.stats(params[:code]) or json_response(404, error: "not-found")
+  json_response 200, link
+end
 
-  not_found do
-    JSON.generate(error: "not-found")
-  end
+get "/:code" do
+  url = STORE.visit(params[:code]) or json_response(404, error: "not-found")
+  redirect url, 302
+end
 
-  run! if app_file == $PROGRAM_NAME
+not_found do
+  content_type :json
+  JSON.generate(error: "not-found")
 end

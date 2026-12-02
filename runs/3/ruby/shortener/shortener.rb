@@ -1,95 +1,60 @@
+require "sinatra/base"
 require "json"
-require "webrick"
 
-class LinkStore
-  Link = Struct.new(:url, :hits)
+class Shortener < Sinatra::Base
+  set :port, ENV.fetch("PORT", 4567).to_i
+  set :bind, "0.0.0.0"
+  set :server, :puma
+  set :show_exceptions, false
 
-  def initialize
-    @links = {}
-    @counter = 0
-    @lock = Mutex.new
-  end
+  LINKS = {}
+  LOCK = Mutex.new
 
-  def shorten(url)
-    @lock.synchronize do
-      @counter += 1
-      code = @counter.to_s(36)
-      @links[code] = Link.new(url, 0)
-      code
+  before { content_type :json }
+
+  helpers do
+    def not_found_error
+      halt 404, { error: "not-found" }.to_json
     end
   end
 
-  def visit(code)
-    @lock.synchronize do
-      link = @links[code] or return
-      link.hits += 1
-      link.url
+  post "/shorten" do
+    payload = begin
+      request.body.rewind
+      JSON.parse(request.body.read)
+    rescue JSON::ParserError
+      halt 400, { error: "invalid-json" }.to_json
     end
-  end
 
-  def stats(code)
-    @lock.synchronize do
-      link = @links[code] or return
-      { code: code, url: link.url, hits: link.hits }
-    end
-  end
-end
-
-class Shortener
-  def initialize(store)
-    @store = store
-  end
-
-  def call(request, response)
-    case [request.request_method, request.path]
-    in ["POST", "/shorten"]
-      shorten(request.body.to_s, response)
-    in ["GET", %r{\A/stats/([^/]+)\z}]
-      stats(Regexp.last_match(1), response)
-    in ["GET", %r{\A/([^/]+)\z}]
-      redirect(Regexp.last_match(1), response)
-    else
-      respond(response, 404, error: "not-found")
-    end
-  end
-
-  private
-
-  def shorten(body, response)
-    payload = JSON.parse(body)
     url = payload["url"] if payload.is_a?(Hash)
-    return respond(response, 400, error: "invalid-url") unless url.is_a?(String) && url.start_with?("http://", "https://")
+    halt 400, { error: "invalid-url" }.to_json unless url.is_a?(String) && url.start_with?("http://", "https://")
 
-    respond(response, 201, code: @store.shorten(url), url: url)
-  rescue JSON::ParserError
-    respond(response, 400, error: "invalid-json")
+    code = LOCK.synchronize do
+      (LINKS.size + 1).to_s(36).tap { |c| LINKS[c] = { url: url, hits: 0 } }
+    end
+
+    status 201
+    { code: code, url: url }.to_json
   end
 
-  def stats(code, response)
-    stats = @store.stats(code)
-    stats ? respond(response, 200, stats) : respond(response, 404, error: "not-found")
+  get "/stats/:code" do |code|
+    link = LOCK.synchronize { LINKS[code]&.dup } or not_found_error
+    { code: code, url: link[:url], hits: link[:hits] }.to_json
   end
 
-  def redirect(code, response)
-    url = @store.visit(code)
-    return respond(response, 404, error: "not-found") unless url
-
-    response.status = 302
-    response["Location"] = url
+  get "/:code" do |code|
+    url = LOCK.synchronize do
+      link = LINKS[code]
+      link[:hits] += 1 if link
+      link&.fetch(:url)
+    end
+    not_found_error unless url
+    redirect url, 302
   end
 
-  def respond(response, status, body)
-    response.status = status
-    response.content_type = "application/json"
-    response.body = JSON.generate(body)
+  not_found do
+    { error: "not-found" }.to_json
   end
+
+  run! if app_file == $PROGRAM_NAME
 end
-
-server = WEBrick::HTTPServer.new(
-  Port: Integer(ENV.fetch("PORT")),
-  Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN),
-  AccessLog: []
-)
-server.mount_proc("/", Shortener.new(LinkStore.new))
-%w[INT TERM].each { |signal| trap(signal) { server.shutdown } }
-server.start

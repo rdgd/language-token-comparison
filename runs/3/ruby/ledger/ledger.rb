@@ -8,7 +8,8 @@ class Ledger
     @balances = {}
   end
 
-  def execute(command, *args)
+  def execute(line)
+    command, *args = line.split
     raise Error, "unknown-command" unless ARITY[command] == args.size
 
     send(command, *args)
@@ -27,14 +28,14 @@ class Ledger
 
   def deposit(account, amount)
     cents = parse_amount(amount)
-    require_accounts(account)
+    require_account(account)
     @balances[account] += cents
     "ok"
   end
 
   def withdraw(account, amount)
     cents = parse_amount(amount)
-    require_accounts(account)
+    require_account(account)
     require_funds(account, cents)
     @balances[account] -= cents
     "ok"
@@ -42,7 +43,8 @@ class Ledger
 
   def transfer(from, to, amount)
     cents = parse_amount(amount)
-    require_accounts(from, to)
+    require_account(from)
+    require_account(to)
     raise Error, "same-account" if from == to
 
     require_funds(from, cents)
@@ -52,18 +54,18 @@ class Ledger
   end
 
   def balance(account)
-    require_accounts(account)
+    require_account(account)
     "balance #{account} #{@balances[account]}"
   end
 
   def parse_amount(amount)
     raise Error, "invalid-amount" unless AMOUNT.match?(amount)
 
-    Integer(amount, 10)
+    amount.to_i
   end
 
-  def require_accounts(*accounts)
-    raise Error, "unknown-account" unless accounts.all? { |account| @balances.key?(account) }
+  def require_account(account)
+    raise Error, "unknown-account" unless @balances.key?(account)
   end
 
   def require_funds(account, cents)
@@ -72,8 +74,8 @@ class Ledger
 end
 
 ledger = Ledger.new
-
 $stdin.each_line do |line|
-  tokens = line.split
-  puts ledger.execute(*tokens) unless tokens.empty?
+  next if line.strip.empty?
+
+  puts ledger.execute(line)
 end

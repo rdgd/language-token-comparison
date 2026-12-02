@@ -1,21 +1,20 @@
 require "json"
 
-def leaves(node, path = "", &block)
+def leaves(node, path, &block)
   case node
   when Hash
     return yield(path, "{}") if node.empty?
 
-    node.each { |key, child| leaves(child, path.empty? ? key : "#{path}.#{key}", &block) }
+    node.each { |key, value| leaves(value, path.empty? ? key : "#{path}.#{key}", &block) }
   when Array
     return yield(path, "[]") if node.empty?
 
-    node.each_with_index { |child, index| leaves(child, "#{path}[#{index}]", &block) }
+    node.each_with_index { |value, index| leaves(value, "#{path}[#{index}]", &block) }
   else
-    yield path, JSON.generate(node)
+    yield path, node.to_json
   end
 end
 
-lines = []
-leaves(JSON.parse($stdin.read)) { |path, value| lines << [path, value] }
+entries = to_enum(:leaves, JSON.parse($stdin.read), "").to_a
 
-lines.sort_by(&:first).each { |path, value| puts "#{path} #{value}" }
+entries.sort_by(&:first).each { |path, value| puts "#{path} #{value}" }

@@ -7,11 +7,12 @@ end
 payments = JSON.parse(File.read(ARGV.fetch(0)))
 settled = payments.select { |payment| payment["status"] == "settled" }
 
-totals = settled.group_by { |payment| payment["merchant"] }.map do |merchant, group|
-  [merchant, group.size, group.sum { |payment| payment["amount_cents"] }]
+by_merchant = settled.group_by { |payment| payment["merchant"] }.transform_values do |group|
+  [group.size, group.sum { |payment| payment["amount_cents"] }]
 end
 
-totals.sort_by { |merchant, _count, total| [-total, merchant] }.first(5).each do |merchant, count, total|
+top = by_merchant.sort_by { |merchant, (_, total)| [-total, merchant] }.first(5)
+top.each do |merchant, (count, total)|
   puts "#{merchant}\t#{count}\t#{dollars(total)}"
 end
 

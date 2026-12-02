@@ -7,7 +7,7 @@ o200k tokens over all three runs of payments, wordfreq, ledger and tree.
 | typescript | 5165 | 19159 | 3.71 | 9% | 12% | 27% | 52% |
 | java | 5619 | 26477 | 4.71 | 10% | 11% | 20% | 60% |
 | go | 6296 | 20406 | 3.24 | 14% | 13% | 19% | 54% |
-| ruby | 2649 | 9294 | 3.51 | 13% | 10% | 27% | 50% |
+| ruby | 2751 | 9717 | 3.53 | 14% | 9% | 26% | 51% |
 
 Examples:
 

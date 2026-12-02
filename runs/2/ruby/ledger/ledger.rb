@@ -1,25 +1,29 @@
-class Ledger
-  class Error < StandardError; end
+class LedgerError < StandardError; end
 
-  ARITY = { "open" => 1, "deposit" => 2, "withdraw" => 2, "transfer" => 3, "balance" => 1 }.freeze
+class Ledger
   AMOUNT = /\A[1-9][0-9]{0,11}\z/
+  ARITY = { "open" => 1, "deposit" => 2, "withdraw" => 2, "transfer" => 3, "balance" => 1 }.freeze
 
   def initialize
     @balances = {}
   end
 
-  def execute(name, *args)
-    raise Error, "unknown-command" unless ARITY[name] == args.size
+  def execute(command, args)
+    raise LedgerError, "unknown-command" unless ARITY[command] == args.size
 
-    send(name, *args)
-  rescue Error => e
-    "error #{e.message}"
+    case command
+    when "open" then open(*args)
+    when "deposit" then deposit(*args)
+    when "withdraw" then withdraw(*args)
+    when "transfer" then transfer(*args)
+    when "balance" then balance(*args)
+    end
   end
 
   private
 
   def open(account)
-    raise Error, "account-exists" if @balances.key?(account)
+    raise LedgerError, "account-exists" if @balances.key?(account)
 
     @balances[account] = 0
     "ok"
@@ -44,7 +48,7 @@ class Ledger
     cents = parse_amount(amount)
     require_account(from)
     require_account(to)
-    raise Error, "same-account" if from == to
+    raise LedgerError, "same-account" if from == to
 
     require_funds(from, cents)
     @balances[from] -= cents
@@ -58,23 +62,29 @@ class Ledger
   end
 
   def parse_amount(amount)
-    raise Error, "invalid-amount" unless AMOUNT.match?(amount)
+    raise LedgerError, "invalid-amount" unless AMOUNT.match?(amount)
 
-    Integer(amount, 10)
+    amount.to_i
   end
 
   def require_account(account)
-    raise Error, "unknown-account" unless @balances.key?(account)
+    raise LedgerError, "unknown-account" unless @balances.key?(account)
   end
 
   def require_funds(account, cents)
-    raise Error, "insufficient-funds" if cents > @balances[account]
+    raise LedgerError, "insufficient-funds" if cents > @balances[account]
   end
 end
 
 ledger = Ledger.new
 
 $stdin.each_line do |line|
-  words = line.split
-  puts ledger.execute(*words) unless words.empty?
+  command, *args = line.split
+  next if command.nil?
+
+  begin
+    puts ledger.execute(command, args)
+  rescue LedgerError => e
+    puts "error #{e.message}"
+  end
 end

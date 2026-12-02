@@ -1,17 +1,24 @@
 class Ledger
   class Error < StandardError; end
 
-  ARITY = { "open" => 1, "deposit" => 2, "withdraw" => 2, "transfer" => 3, "balance" => 1 }.freeze
-  AMOUNT = /\A[1-9][0-9]{0,11}\z/
+  ARITY = {
+    "open" => 1,
+    "deposit" => 2,
+    "withdraw" => 2,
+    "transfer" => 3,
+    "balance" => 1
+  }.freeze
+
+  AMOUNT_PATTERN = /\A[1-9][0-9]{0,11}\z/
 
   def initialize
     @balances = {}
   end
 
-  def execute(name, *args)
-    raise Error, "unknown-command" unless ARITY[name] == args.size
+  def execute(command, args)
+    raise Error, "unknown-command" unless ARITY[command] == args.size
 
-    send(name, *args)
+    send(command, *args)
   rescue Error => e
     "error #{e.message}"
   end
@@ -58,9 +65,9 @@ class Ledger
   end
 
   def parse_amount(amount)
-    raise Error, "invalid-amount" unless AMOUNT.match?(amount)
+    raise Error, "invalid-amount" unless AMOUNT_PATTERN.match?(amount)
 
-    Integer(amount, 10)
+    amount.to_i
   end
 
   def require_account(account)
@@ -75,6 +82,8 @@ end
 ledger = Ledger.new
 
 $stdin.each_line do |line|
-  words = line.split
-  puts ledger.execute(*words) unless words.empty?
+  command, *args = line.split
+  next if command.nil?
+
+  puts ledger.execute(command, args)
 end

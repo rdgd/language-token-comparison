@@ -1,3 +1,4 @@
-#!/bin/sh
-dir="$(cd "$(dirname "$0")" && pwd)"
-BUNDLE_GEMFILE="$dir/Gemfile" exec bundle exec ruby "$dir/shortener.rb" "$@"
+#!/usr/bin/env bash
+cd "$(dirname "$0")"
+export APP_ENV=production
+exec bundle exec ruby shortener.rb "$@"

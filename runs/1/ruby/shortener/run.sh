@@ -1,3 +1,3 @@
 #!/bin/sh
-dir="$(cd "$(dirname "$0")" && pwd)"
-BUNDLE_GEMFILE="$dir/Gemfile" exec bundle exec ruby "$dir/shortener.rb" "$@"
+cd "$(dirname "$0")" || exit 1
+exec bundle exec ruby shortener.rb "$@"
