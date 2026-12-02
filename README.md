@@ -30,7 +30,7 @@ The implementations in `runs/<n>/<language>/<task>/` were written by AI coding a
 - Java 21: standard library plus Jackson for JSON, a lightweight HTTP option of the agent's choice.
 - Go: standard library only.
 - Clojure: data.json or cheshire for JSON, a lightweight HTTP stack of the agent's choice.
-- Ruby 3.3: standard library plus a lightweight HTTP library of the agent's choice, gems installed with Bundler.
+- Ruby (written for 3.3, checked on 4.0): standard library plus a lightweight HTTP library of the agent's choice, gems installed with Bundler.
 
 `tools/check.sh` and `tools/check_shortener.py` run every implementation and compare its output with the others. All eighteen produce the same output on every task; [results/checks.txt](results/checks.txt) is the log. `tools/count.py` counts tokens with [tiktoken](https://github.com/openai/tiktoken) and writes the results files. Only the task's source file is counted, not build files or run scripts.
 
@@ -43,7 +43,7 @@ The implementations in `runs/<n>/<language>/<task>/` were written by AI coding a
 
 ## Running it
 
-Needs the `clojure` CLI, Python 3.13 with `uv`, Node 24, Java 21, Go 1.26 and Ruby 3.3 with Bundler. With [Nix](https://nixos.org), `nix develop` opens a shell with all of them.
+Needs the `clojure` CLI, Python 3.13 with `uv`, Node 24, Java 21, Go 1.26 and Ruby 4.0 with Bundler. With [Nix](https://nixos.org), `nix develop` opens a shell with all of them.
 
 ```sh
 tools/setup.sh   # npm packages, Jackson jars, Clojure deps, Ruby gems

@@ -26,7 +26,7 @@
             uv
             nodejs_24
             go_1_26
-            ruby_3_3
+            ruby_4_0
             curl
           ];
           UV_PYTHON_DOWNLOADS = "never";
