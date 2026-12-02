@@ -24,6 +24,11 @@ run,language,task,file,o200k_tokens,cl100k_tokens,nonblank_lines,chars
 1,go,ledger,runs/1/go/ledger/main.go,874,863,122,2864
 1,go,shortener,runs/1/go/shortener/main.go,860,828,119,2948
 1,go,tree,runs/1/go/tree/main.go,455,451,67,1500
+1,ruby,payments,runs/1/ruby/payments/payments.rb,179,175,13,613
+1,ruby,wordfreq,runs/1/ruby/wordfreq/wordfreq.rb,72,71,5,232
+1,ruby,ledger,runs/1/ruby/ledger/ledger.rb,469,469,62,1684
+1,ruby,shortener,runs/1/ruby/shortener/shortener.rb,638,636,75,2181
+1,ruby,tree,runs/1/ruby/tree/tree.rb,169,169,16,594
 2,clojure,payments,runs/2/clojure/payments/src/payments.clj,255,252,21,989
 2,clojure,wordfreq,runs/2/clojure/wordfreq/src/wordfreq.clj,114,115,10,391
 2,clojure,ledger,runs/2/clojure/ledger/src/ledger.clj,500,499,47,1957
@@ -49,6 +54,11 @@ run,language,task,file,o200k_tokens,cl100k_tokens,nonblank_lines,chars
 2,go,ledger,runs/2/go/ledger/main.go,837,828,118,2741
 2,go,shortener,runs/2/go/shortener/main.go,849,817,119,2920
 2,go,tree,runs/2/go/tree/main.go,443,439,67,1458
+2,ruby,payments,runs/2/ruby/payments/payments.rb,179,175,13,613
+2,ruby,wordfreq,runs/2/ruby/wordfreq/wordfreq.rb,65,64,5,208
+2,ruby,ledger,runs/2/ruby/ledger/ledger.rb,468,468,62,1684
+2,ruby,shortener,runs/2/ruby/shortener/shortener.rb,503,497,66,1632
+2,ruby,tree,runs/2/ruby/tree/tree.rb,164,164,16,566
 3,clojure,payments,runs/3/clojure/payments/src/payments.clj,261,259,20,923
 3,clojure,wordfreq,runs/3/clojure/wordfreq/src/wordfreq.clj,115,116,11,412
 3,clojure,ledger,runs/3/clojure/ledger/src/ledger.clj,505,505,40,1800
@@ -74,3 +84,8 @@ run,language,task,file,o200k_tokens,cl100k_tokens,nonblank_lines,chars
 3,go,ledger,runs/3/go/ledger/main.go,848,837,118,2781
 3,go,shortener,runs/3/go/shortener/main.go,894,862,125,3103
 3,go,tree,runs/3/go/tree/main.go,440,440,64,1387
+3,ruby,payments,runs/3/ruby/payments/payments.rb,181,177,13,618
+3,ruby,wordfreq,runs/3/ruby/wordfreq/wordfreq.rb,64,63,5,206
+3,ruby,ledger,runs/3/ruby/ledger/ledger.rb,476,476,61,1711
+3,ruby,shortener,runs/3/ruby/shortener/shortener.rb,634,632,80,2229
+3,ruby,tree,runs/3/ruby/tree/tree.rb,163,163,16,565

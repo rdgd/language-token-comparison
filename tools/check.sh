@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.."
 run_dir=${1:-runs/1}
-langs=(clojure python typescript java go)
+langs=(clojure python typescript java go ruby)
 out=$(mktemp -d)
 status=0
 run() {

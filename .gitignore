@@ -9,3 +9,5 @@ runs/*/go/*/wordfreq
 runs/*/go/*/ledger
 runs/*/go/*/shortener
 runs/*/go/*/tree
+runs/*/ruby/*/vendor/
+runs/*/ruby/*/.bundle/

@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_DIR = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "runs/1")
-LANGS = ["clojure", "python", "typescript", "java", "go"]
+LANGS = ["clojure", "python", "typescript", "java", "go", "ruby"]
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):

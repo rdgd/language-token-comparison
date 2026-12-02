@@ -10,9 +10,9 @@ import sys
 import tiktoken
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = {"clojure": ".clj", "python": ".py", "typescript": ".ts", "java": ".java", "go": ".go"}
+LANGS = {"clojure": ".clj", "python": ".py", "typescript": ".ts", "java": ".java", "go": ".go", "ruby": ".rb"}
 TASKS = ["payments", "wordfreq", "ledger", "shortener", "tree"]
-SKIP = {"node_modules", "lib", "target", ".cpcache", ".bin", "bin", ".venv"}
+SKIP = {"node_modules", "lib", "target", ".cpcache", ".bin", "bin", ".venv", "vendor", ".bundle"}
 RUNS = sorted(os.listdir(os.path.join(ROOT, "runs")), key=int)
 encs = {name: tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")}
 

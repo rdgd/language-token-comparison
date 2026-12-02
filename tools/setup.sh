@@ -14,3 +14,4 @@ for run in runs/*; do
   for dir in "$run"/clojure/*/; do (cd "$dir" && clojure -P > /dev/null); done
 done
 (cd runs/3/python/shortener && uv sync --frozen --quiet)
+for dir in runs/*/ruby/shortener; do (cd "$dir" && bundle config set --local path vendor/bundle && bundle install --quiet); done

@@ -75,7 +75,7 @@ A transfer either moves the full amount or changes nothing.
 
 ## 4. shortener
 
-An HTTP JSON service. Listen on the port given by the `PORT` environment variable. All responses with a body are `Content-Type: application/json`. State is in memory and must be safe under concurrent requests.
+An HTTP service sending/receiving JSON. Listen on the port given by the `PORT` environment variable. All responses with a body are `Content-Type: application/json`. State is in memory and must be safe under concurrent requests.
 
 - `POST /shorten` with body `{"url": "<url>"}`
   - Body isn't valid JSON: `400 {"error": "invalid-json"}`
