@@ -11,3 +11,5 @@ runs/*/go/*/shortener
 runs/*/go/*/tree
 runs/*/ruby/*/vendor/
 runs/*/ruby/*/.bundle/
+.clj-kondo/
+.lsp/
