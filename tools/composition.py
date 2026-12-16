@@ -46,6 +46,5 @@ for language, c in stats.items():
     print(f"| {language} | {c['tokens']} | {c['chars']} | {c['chars'] / c['tokens']:.2f} | {shares} |")
 
 print("\nExamples:\n")
-for sample in ["(defn merchant-totals [payments]", "def merchant_totals(payments):",
-               "(let [{:keys [merchant total]} row]", "merchant-totals", "merchant_totals"]:
+for sample in ["merchant-totals", "merchant_totals", "merchantTotals", "MerchantTotals"]:
     print(f"- `{sample}` → {[enc.decode([t]) for t in enc.encode(sample)]}")

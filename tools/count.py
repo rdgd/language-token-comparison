@@ -10,9 +10,9 @@ import sys
 import tiktoken
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = {"clojure": ".clj", "python": ".py", "typescript": ".ts", "java": ".java", "go": ".go", "ruby": ".rb"}
+LANGS = {"clojure": ".clj", "go": ".go", "java": ".java", "python": ".py", "ruby": ".rb", "typescript": ".ts"}
 TASKS = ["payments", "wordfreq", "ledger", "shortener", "tree"]
-SKIP = {"node_modules", "lib", "target", ".cpcache", ".bin", "bin", ".venv", "vendor", ".bundle"}
+SKIP = {"node_modules", "lib", "target", ".cpcache", ".bin", "bin", ".venv", "vendor", ".bundle", ".clj-kondo", ".lsp"}
 RUNS = sorted(os.listdir(os.path.join(ROOT, "runs")), key=int)
 encs = {name: tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")}
 
@@ -48,6 +48,12 @@ def cell(values):
     return f"{med:g} ({min(values)}–{max(values)})" if len(values) > 1 else f"{med:g}"
 
 
+def ratios(totals):
+    medians = {l: statistics.median(v) for l, v in totals.items()}
+    base = min(medians.values())
+    return " | ".join(f"{medians[l] / base:.2f}x" for l in LANGS)
+
+
 for metric in ("o200k", "cl100k", "lines", "chars"):
     print(f"\n## {metric}: median (min–max) over runs {', '.join(RUNS)}\n")
     print("| task | " + " | ".join(LANGS) + " |")
@@ -56,11 +62,9 @@ for metric in ("o200k", "cl100k", "lines", "chars"):
         print(f"| {task} | " + " | ".join(cell([rows[(r, l, task)][metric] for r in RUNS]) for l in LANGS) + " |")
     totals = {l: [sum(rows[(r, l, t)][metric] for t in TASKS) for r in RUNS] for l in LANGS}
     print("| total | " + " | ".join(cell(totals[l]) for l in LANGS) + " |")
-    base = statistics.median(totals["clojure"])
-    print("| total vs clojure | " + " | ".join(f"{statistics.median(totals[l]) / base:.2f}x" for l in LANGS) + " |")
+    print("| total vs smallest | " + ratios(totals) + " |")
     no_http = {l: [sum(rows[(r, l, t)][metric] for t in TASKS if t != "shortener") for r in RUNS] for l in LANGS}
-    base = statistics.median(no_http["clojure"])
-    print("| without shortener vs clojure | " + " | ".join(f"{statistics.median(no_http[l]) / base:.2f}x" for l in LANGS) + " |")
+    print("| without shortener vs smallest | " + ratios(no_http) + " |")
 
 with open(os.path.join(ROOT, "results", "measurements.csv"), "w") as out:
     out.write("run,language,task,file,o200k_tokens,cl100k_tokens,nonblank_lines,chars\n")
